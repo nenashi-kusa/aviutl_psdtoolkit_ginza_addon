@@ -1,0 +1,6 @@
+.vscode
+build
+dist
+src/ginza/.venv-*
+src/ginza/__pycache__
+src/ginza/*.pyc

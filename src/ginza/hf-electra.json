@@ -1,0 +1,30 @@
+{
+  "repo_id": "megagonlabs/transformers-ud-japanese-electra-base-ginza-v5.3",
+  "revision": "5858be1efff32fcac88a6d2e3747df129c9dfe4a",
+  "files": {
+    "config.json": {
+      "size": 754,
+      "sha256": "165d857211b033489e2e58fbe63ff92489c74d984a55a27c9fc3753301183378"
+    },
+    "model.safetensors": {
+      "size": 434329256,
+      "sha256": "e544d042e86e322c6f07f8e68807340be56af9bd1bb91f89c982dc942b30bd60"
+    },
+    "modeling.py": {
+      "size": 49,
+      "sha256": "b2446575385232e60d899985949e532bcfecab2fedee9eccba81e4182c2b33bc"
+    },
+    "special_tokens_map.json": {
+      "size": 125,
+      "sha256": "b6d346be366a7d1d48332dbc9fdf3bf8960b5d879522b7799ddba59e76237ee3"
+    },
+    "tokenizer_config.json": {
+      "size": 1454,
+      "sha256": "48bf7b084471e952522ad90ef22d447ccc3b43ae23f8701b9ae9f2ee01675cb1"
+    },
+    "vocab.txt": {
+      "size": 223000,
+      "sha256": "bf4a9863218cf6042bdfee6ff51803d306b8ccd2e084a9f122cdc6549d2ed3de"
+    }
+  }
+}

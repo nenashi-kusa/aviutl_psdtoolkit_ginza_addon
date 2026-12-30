@@ -1,0 +1,26 @@
+{
+  "repo_id": "megagonlabs/transformers-ud-japanese-bert-large-ginza",
+  "revision": "7683285d102ba2098cf5f2641388cd69c7406241",
+  "files": {
+    "config.json": {
+      "size": 582,
+      "sha256": "a4bd70b2817d73cdd8d47f49e3a811dd00eec49ca549308e4ba86413a0b5de36"
+    },
+    "model.safetensors": {
+      "size": 1349812056,
+      "sha256": "400eb094714a8c350d9ec334c492e621e9c753bd67a4fe70a8065323a74dace8"
+    },
+    "special_tokens_map.json": {
+      "size": 125,
+      "sha256": "b6d346be366a7d1d48332dbc9fdf3bf8960b5d879522b7799ddba59e76237ee3"
+    },
+    "tokenizer_config.json": {
+      "size": 1427,
+      "sha256": "1554c6e86d39526f132145e84841ae603ef44363083559a4176f1bc96dd93e33"
+    },
+    "vocab.txt": {
+      "size": 231026,
+      "sha256": "5e9a696b0191b833cfdf8eefada01f41f23ccbd7e7746946864260b1cdd0a784"
+    }
+  }
+}

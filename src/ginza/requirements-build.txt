@@ -1,0 +1,4 @@
+-r requirements.txt
+
+# ビルド時のみ使用する（配布物には含めない）。
+pip-licenses>=5.0

@@ -1,0 +1,36 @@
+PSDToolKit GiNZA Add-on
+Copyright (c) 2017 oov
+Copyright (c) 2026 ねなし
+
+This repository is licensed under the MIT License. See the LICENSE file.
+
+Third-party source code included in this repository:
+
+- PSDToolKit-derived code (wordwrap, canvas, kerning, etc.)
+  MIT License, Copyright (c) 2017 oov
+- ovbase
+  MIT License, Copyright (c) 2021 oov
+  See src/c/3rd/ovbase/LICENSE and the license files under src/c/3rd/ovbase/3rd/.
+- ovutil
+  MIT License, Copyright (c) 2022 oov
+  See src/c/3rd/ovutil/LICENSE.
+- AviUtl Plugin SDK
+  MIT License, Copyright (c) 1999-2012 Kenkun
+  See src/c/3rd/aviutl_plugin_sdk/license.txt.
+- hashmap.c
+  MIT License, Copyright (c) 2020 Joshua J Baker
+  Includes xxHash (BSD-2-Clause, Copyright (c) 2012-2021 Yann Collet).
+  See src/c/3rd/ovbase/3rd/hashmap.c/.
+- nanoprintf
+  Dual-licensed under the Unlicense and Zero-Clause BSD (0BSD).
+  See src/c/3rd/ovbase/3rd/nanoprintf/LICENSE.
+- TinyCThread
+  Zlib License, Copyright (c) 2012 Marcus Geelnard and 2013-2016 Evan Nemerson.
+  See src/c/3rd/ovbase/3rd/tinycthread/.
+- cyrb64 (src/c/wordwrap/cyrb64.h)
+  Public domain implementation by bryc.
+
+Generated distribution packages bundle additional third-party runtimes, Python
+packages, dictionaries, and pretrained models under their respective licenses.
+See the LICENSES folders inside each package and src/ginza/LICENSES/ for the
+bundled license texts and notices.
