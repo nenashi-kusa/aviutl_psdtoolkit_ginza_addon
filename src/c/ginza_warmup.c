@@ -521,11 +521,12 @@ static LRESULT CALLBACK monitor_window_wndproc(HWND const hwnd, UINT const messa
                      : id == IDC_MONITOR_STATE_ELECTRA    ? 1
                      : id == IDC_MONITOR_STATE_BERT_LARGE ? 2
                                                           : -1;
+    // 詳細・見出しラベルも含め、文字の背景が白くならないよう全STATICを透明背景にする。
+    SetBkMode(hdc, TRANSPARENT);
     if (kind >= 0) {
-      SetBkMode(hdc, TRANSPARENT);
       SetTextColor(hdc, monitor_state_color(g_monitor_states[kind]));
     }
-    return (LRESULT)GetSysColorBrush(COLOR_WINDOW);
+    return (LRESULT)GetSysColorBrush(COLOR_BTNFACE);
   }
   case WM_CLOSE:
     // 閉じるボタンでは破棄せず非表示にする。メニューから再度表示できる。
@@ -551,7 +552,7 @@ static void show_monitor_window(void) {
       wc.hInstance = g_hinst;
       // IDC_ARROW (32512) のW版リテラル。このヘッダー構成ではIDC_ARROWWが定義されないため直接指定する。
       wc.hCursor = LoadCursorW(NULL, MAKEINTRESOURCEW(32512));
-      wc.hbrBackground = (HBRUSH)(COLOR_WINDOW + 1);
+      wc.hbrBackground = (HBRUSH)(COLOR_BTNFACE + 1);
       wc.lpszClassName = L"PSDToolKitGinzaMonitor";
       g_monitor_class_registered = RegisterClassW(&wc) != 0;
       if (!g_monitor_class_registered) {
