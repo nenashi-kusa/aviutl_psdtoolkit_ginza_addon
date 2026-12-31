@@ -629,9 +629,42 @@ static void install_display_menu(HWND const filter_wnd) {
     }
   }
   if (!already_added) {
+    // 他のプラグインと同様、「ヒストグラムの表示」の直後へ挿入する。
+    // 実際のメニュー表記は「ウィンドウの表示」であり、前後の文字やアクセラレータ表記に
+    // 依存しないよう部分一致で探し、一致する最後の項目の直後を挿入位置にする。
+    // ヒストグラムの表示が見つからない場合はウィンドウの表示の直後へ挿入する。
+    int insert_pos = -1;
+    int window_pos = -1;
+    for (int i = 0; i < display_count; ++i) {
+      char item_name[64] = {0};
+      if (GetMenuStringA(display_menu, (UINT)i, item_name, (int)(sizeof(item_name) - 1), MF_BYPOSITION) <= 0) {
+        continue;
+      }
+      // 「ヒストグラムの表示」のShift_JIS表記。
+      if (strstr(item_name, "\x83\x71\x83\x58\x83\x67\x83\x4f\x83\x89\x83\x80\x82\xcc\x95\x5c\x8e\xa6")) {
+        insert_pos = i + 1;
+        continue;
+      }
+      // 「ウィンドウの表示」「ウインドウの表示」のShift_JIS表記。
+      if (strstr(item_name, "\x83\x45\x83\x42\x83\x93\x83\x68\x83\x45\x82\xcc\x95\x5c\x8e\xa6") ||
+          strstr(item_name, "\x83\x45\x83\x43\x83\x93\x83\x68\x83\x45\x82\xcc\x95\x5c\x8e\xa6")) {
+        window_pos = i + 1;
+      }
+    }
+    if (insert_pos < 0) {
+      insert_pos = window_pos;
+    }
     // 「GiNZA Monitorの表示」のShift_JIS表記。
-    if (!AppendMenuA(display_menu, MF_STRING, MONITOR_MENU_COMMAND_ID,
-                     "GiNZA Monitor\x82\xcc\x95\x5c\x8e\xa6")) {
+    char const *const monitor_text = "GiNZA Monitor\x82\xcc\x95\x5c\x8e\xa6";
+    BOOL added = FALSE;
+    if (insert_pos >= 0) {
+      added = InsertMenuA(display_menu, (UINT)insert_pos, MF_BYPOSITION | MF_STRING, MONITOR_MENU_COMMAND_ID,
+                          (char *)monitor_text);
+    } else {
+      // 基準となる項目が見つからない場合は末尾に追加する。
+      added = AppendMenuA(display_menu, MF_STRING, MONITOR_MENU_COMMAND_ID, (char *)monitor_text);
+    }
+    if (!added) {
       return;
     }
   }
