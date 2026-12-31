@@ -13,6 +13,7 @@
 #include <wchar.h>
 
 #include "aviutl.h"
+#include "ginza_monitor.h"
 #include "i18n.h"
 #include "luautil.h"
 
@@ -64,7 +65,8 @@ static bool g_ginza_external_owner = false;
 static mtx_t g_ginza_api_mtx;
 static bool g_ginza_api_mtx_initialized = false;
 
-static bool ginza_kind_is_installed(enum ginza_model_kind kind, wchar_t const **reason);
+static bool ginza_kind_is_installed(enum ginza_model_kind kind, wchar_t const **reason,
+                                    enum psdtoolkit_ginza_monitor_state *install_state);
 
 void ginza_wordwrap_initialize(void) {
   if (!g_ginza_api_mtx_initialized) {
@@ -139,7 +141,7 @@ void ginza_preload(void) {
     efree(&err);
     goto cleanup;
   }
-  if (ginza_kind_is_installed(gmk_standard, NULL)) {
+  if (ginza_kind_is_installed(gmk_standard, NULL, NULL)) {
     err = ginza_client_preload(g_ginza_clients[gmk_standard]);
     if (efailed(err)) {
       efree(&err);
@@ -149,7 +151,7 @@ void ginza_preload(void) {
     if (!g_ginza_options[kind].preload) {
       continue;
     }
-    if (!ginza_kind_is_installed(kind, NULL)) {
+    if (!ginza_kind_is_installed(kind, NULL, NULL)) {
       continue;
     }
     err = ensure_ginza_client_for(kind);
@@ -1661,7 +1663,7 @@ static error luafn_setginzaoptions_impl(lua_State *L, int *const nresults) {
     if (kind != gmk_standard && !g_ginza_clients[kind]) {
       continue;
     }
-    if (!ginza_kind_is_installed((enum ginza_model_kind)kind, NULL)) {
+    if (!ginza_kind_is_installed((enum ginza_model_kind)kind, NULL, NULL)) {
       continue;
     }
     err = ginza_client_preload(g_ginza_clients[kind]);
@@ -1727,7 +1729,7 @@ static error luafn_wordwrap_impl(lua_State *L, int *const nresults) {
       ginza_ready = ginza_client_is_ready(ginza);
       if (!ginza_ready) {
         wchar_t const *install_reason = NULL;
-        if (!ginza_kind_is_installed(kind, &install_reason)) {
+        if (!ginza_kind_is_installed(kind, &install_reason, NULL)) {
           ginza_client_set_last_error(ginza, install_reason ? install_reason : L"GiNZA helper is not installed");
         } else {
           error perr = ginza_client_preload(ginza);
@@ -2221,18 +2223,32 @@ static bool hf_snapshot_model_installed(wchar_t const *const repo, wchar_t const
   return ok;
 }
 
-static bool ginza_kind_is_installed(enum ginza_model_kind const kind, wchar_t const **reason) {
+// 導入チェックの失敗理由と、GiNZA Monitor用の状態区分を同時に設定する。
+static void set_install_result(wchar_t const **reason, enum psdtoolkit_ginza_monitor_state *install_state,
+                               wchar_t const *text, enum psdtoolkit_ginza_monitor_state state) {
+  if (reason) {
+    *reason = text;
+  }
+  if (install_state) {
+    *install_state = state;
+  }
+}
+
+static bool ginza_kind_is_installed(enum ginza_model_kind const kind, wchar_t const **reason,
+                                    enum psdtoolkit_ginza_monitor_state *install_state) {
   if (reason) {
     *reason = NULL;
+  }
+  if (install_state) {
+    *install_state = psdtoolkit_ginza_monitor_not_installed;
   }
   if (kind < gmk_standard || kind >= gmk_max) {
     return false;
   }
   struct ginza_options const *const opt = &g_ginza_options[kind];
   if (!opt->server.ptr || !opt->server.len) {
-    if (reason) {
-      *reason = L"GiNZA helper is not installed";
-    }
+    set_install_result(reason, install_state, L"GiNZA helper is not installed",
+                       psdtoolkit_ginza_monitor_not_installed);
     return false;
   }
 
@@ -2256,9 +2272,8 @@ static bool ginza_kind_is_installed(enum ginza_model_kind const kind, wchar_t co
     goto cleanup;
   }
   if (!path_is_file(server.ptr)) {
-    if (reason) {
-      *reason = L"GiNZA helper is not installed";
-    }
+    set_install_result(reason, install_state, L"GiNZA helper is not installed",
+                       psdtoolkit_ginza_monitor_not_installed);
     goto cleanup;
   }
   err = scpy(&dir, server.ptr);
@@ -2298,9 +2313,8 @@ static bool ginza_kind_is_installed(enum ginza_model_kind const kind, wchar_t co
     goto cleanup;
   }
   if (!path_is_file(path.ptr)) {
-    if (reason) {
-      *reason = L"GiNZA runtime is not installed";
-    }
+    set_install_result(reason, install_state, L"GiNZA runtime is not installed",
+                       psdtoolkit_ginza_monitor_runtime_missing);
     goto cleanup;
   }
   eignore(sfree(&path));
@@ -2310,26 +2324,22 @@ static bool ginza_kind_is_installed(enum ginza_model_kind const kind, wchar_t co
     goto cleanup;
   }
   if (!path_is_dir(path.ptr)) {
-    if (reason) {
-      *reason = missing_runtime;
-    }
+    set_install_result(reason, install_state, missing_runtime, psdtoolkit_ginza_monitor_runtime_missing);
     goto cleanup;
   }
   eignore(sfree(&path));
 
   if (hf_repo) {
     if (!hf_snapshot_model_installed(hf_repo, hf_revision)) {
-      if (reason) {
-        *reason = L"GiNZA transformer data is not installed";
-      }
+      set_install_result(reason, install_state, L"GiNZA transformer data is not installed",
+                         psdtoolkit_ginza_monitor_transformer_missing);
       goto cleanup;
     }
   }
 
   if (!model_dir_has_config(&dir, &opt->model)) {
-    if (reason) {
-      *reason = L"GiNZA model files are not installed";
-    }
+    set_install_result(reason, install_state, L"GiNZA model files are not installed",
+                       psdtoolkit_ginza_monitor_model_missing);
     goto cleanup;
   }
   ok = true;
@@ -2351,7 +2361,7 @@ void ginza_wordwrap_warmup(unsigned int const flags) {
     if ((flags & (1u << kind)) == 0) {
       continue;
     }
-    if (!ginza_kind_is_installed((enum ginza_model_kind)kind, NULL)) {
+    if (!ginza_kind_is_installed((enum ginza_model_kind)kind, NULL, NULL)) {
       continue;
     }
     error err = ensure_ginza_client_for((enum ginza_model_kind)kind);
@@ -2378,6 +2388,65 @@ bool ginza_wordwrap_is_external_owner(void) {
   bool const external = g_ginza_external_owner;
   unlock_ginza_api();
   return external;
+}
+
+// ginza_stateをGiNZA Monitor用の状態へ変換する。
+static int monitor_state_from_client_state(enum ginza_state state) {
+  switch (state) {
+  case ginza_state_starting:
+    return psdtoolkit_ginza_monitor_starting;
+  case ginza_state_ready:
+    return psdtoolkit_ginza_monitor_ready;
+  case ginza_state_failed:
+    return psdtoolkit_ginza_monitor_failed;
+  case ginza_state_stopped:
+  default:
+    return psdtoolkit_ginza_monitor_stopped;
+  }
+}
+
+void ginza_monitor_get(int kind, struct psdtoolkit_ginza_monitor_info *info) {
+  if (!info) {
+    return;
+  }
+  *info = (struct psdtoolkit_ginza_monitor_info){0};
+  if (kind < gmk_standard || kind >= gmk_max) {
+    return;
+  }
+  lock_ginza_api();
+  // インストールチェックは設定(server/model)を参照するため、未初期化なら既定値を用意する。
+  ensure_ginza_options();
+  enum psdtoolkit_ginza_monitor_state install_state = psdtoolkit_ginza_monitor_not_installed;
+  if (!ginza_kind_is_installed((enum ginza_model_kind)kind, NULL, &install_state)) {
+    info->state = (int)install_state;
+    unlock_ginza_api();
+    return;
+  }
+  struct ginza_client *const client = g_ginza_clients[kind];
+  if (!client) {
+    // 導入済みでも、ウォームアップや折り返し処理が走るまでクライアントは作られない。
+    info->state = psdtoolkit_ginza_monitor_stopped;
+    unlock_ginza_api();
+    return;
+  }
+  info->state = monitor_state_from_client_state(ginza_client_state(client));
+  if (info->state == psdtoolkit_ginza_monitor_ready) {
+    ginza_client_versions(client, info->active_model, sizeof(info->active_model) / sizeof(info->active_model[0]),
+                          info->ginza_version, sizeof(info->ginza_version) / sizeof(info->ginza_version[0]),
+                          info->spacy_version, sizeof(info->spacy_version) / sizeof(info->spacy_version[0]));
+  } else if (info->state == psdtoolkit_ginza_monitor_failed) {
+    struct wstr message = {0};
+    ginza_client_last_error(client, &message);
+    if (message.ptr && message.len) {
+      // 固定バッファに収まるよう切り詰めてコピーする。
+      size_t cap = sizeof(info->last_error) / sizeof(info->last_error[0]) - 1;
+      size_t len = message.len < cap ? message.len : cap;
+      wmemcpy(info->last_error, message.ptr, len);
+      info->last_error[len] = L'\0';
+    }
+    eignore(sfree(&message));
+  }
+  unlock_ginza_api();
 }
 
 void cleanup_wordwrap(void) {

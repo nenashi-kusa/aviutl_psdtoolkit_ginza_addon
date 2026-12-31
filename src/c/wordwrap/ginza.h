@@ -93,6 +93,16 @@ void ginza_client_last_error(struct ginza_client *ctx, struct wstr *dest);
 void ginza_client_set_last_error(struct ginza_client *ctx, wchar_t const *text);
 
 /**
+ * @briefREADYフレームで受け取ったモデル名とGiNZA/spaCyのバージョンを固定バッファへコピーする。
+ *
+ * 未取得の場合は空文字列になる。引数のポインタがNULLの場合はその項目をコピーしない。
+ * 各バッファは必要に応じて切り詰められ、必ず終端処理される。
+ */
+void ginza_client_versions(struct ginza_client *ctx, wchar_t *model, size_t model_cap,
+                           wchar_t *ginza_version, size_t ginza_version_cap,
+                           wchar_t *spacy_version, size_t spacy_version_cap);
+
+/**
  * @brief GiNZAサーバーを配置したディレクトリを返す。
  */
 NODISCARD error ginza_get_install_dir(struct wstr *dir);

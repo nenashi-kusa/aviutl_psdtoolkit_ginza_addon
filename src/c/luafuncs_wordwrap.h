@@ -3,6 +3,8 @@
 #include <lualib.h>
 #include <stdbool.h>
 
+#include "ginza_monitor.h"
+
 struct wstr;
 
 // Luaから渡されるGiNZA用のwordwrapモード番号。
@@ -23,3 +25,7 @@ void ginza_wordwrap_last_error_mode(int mode, struct wstr *dest);
 void ginza_wordwrap_warmup(unsigned int flags);
 void ginza_wordwrap_set_external_owner(void);
 bool ginza_wordwrap_is_external_owner(void);
+
+// GiNZA Monitorウィンドウ用に、指定kindのサーバー状態をinfoへ格納する。
+// kindは0=標準GiNZA、1=Electra、2=BERT Large。infoがNULLの場合は何もしない。
+void ginza_monitor_get(int kind, struct psdtoolkit_ginza_monitor_info *info);

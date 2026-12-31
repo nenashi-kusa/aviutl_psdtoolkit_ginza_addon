@@ -1,6 +1,6 @@
 # PSDToolKit GiNZAアドオン
 
-既存のPSDToolKitにファイルを追加するだけで、GiNZAの文節境界を使った自動折り返しを
+既存の[PSDToolKit](https://github.com/oov/aviutl_psdtoolkit)にファイルを追加するだけで、[GiNZA](https://github.com/megagonlabs/ginza)の文節境界を使った自動折り返しを
 利用できるようにするアドオンです。
 既存のPSDToolkitのファイルは変更しません。
 
@@ -100,6 +100,18 @@ AviUtl本体の起動を遅らせることはありません。モデルの準�
 設定は`script\PSDToolKit\ginza\GinzaWarmup.ini`に保存され、次回のAviUtl起動時から反映されます。
 liteのみの環境や、解析用のデータが未取得のElectra / BERT Largeは自動的にスキップされます。
 複数のモデルを同時に常駐させるとメモリ使用量が増えます。必要に応じてチェックを外してください。
+
+### GiNZA Monitor
+
+AviUtlの`表示`メニュー → `GiNZA Monitorの表示`から、各GiNZAサーバーの起動状態を
+確認できるウィンドウを表示できます。
+
+- 標準GiNZA (mode 11) / GiNZA Electra (mode 12) / GiNZA BERT Large (mode 13) のそれぞれについて、
+  状態と詳細を表示します。
+- 状態は`未導入`、`停止中`、`起動中`、`準備完了`、`エラー`のいずれかです。
+  準備完了時は読み込まれたモデル名とGiNZA / spaCy (GiNZAの実行基盤) のバージョン、エラー時はエラーの内容を表示します。
+  未導入の場合は理由 (実行環境なし、解析用のデータ未取得、モデルファイルなし) を表示します。
+- 表示中は1秒ごとに自動更新されます。閉じてもバックグラウンドで常駐は続きます。
 
 ## 使い方
 
@@ -320,6 +332,7 @@ hqを導入した場合も、`ginza`フォルダごと削除すれば高精度�
   - AviUtlの`設定`メニュー → `GiNZA Warmupの設定`のチェック状態を確認してください。
   - `script\PSDToolKit\ginza\GinzaWarmup.ini`の内容を確認してください。
   - liteのみの環境や、解析用のデータが未取得のElectra / BERT Largeは起動対象になりません。
+  - AviUtlの`表示`メニュー → `GiNZA Monitorの表示`で、各サーバーの状態と理由を確認できます。
 - 高精度モデルが重い
   - 初回のモデル読み込みには数秒から数十秒かかります。
   - `P.ginza_electra_preload = false` / `P.ginza_bert_large_preload = false`の場合は、それぞれのmodeを初めて使うときにモデルを読み込みます。

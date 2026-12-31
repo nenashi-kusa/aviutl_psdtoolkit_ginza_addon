@@ -1,3 +1,5 @@
+#define PSDTOOLKIT_GINZA_MONITOR_API __declspec(dllexport)
+
 #include <lauxlib.h>
 #include <lualib.h>
 
@@ -117,6 +119,16 @@ static char *read_file_bytes(wchar_t const *const path, size_t *const dest_len) 
   CloseHandle(file);
   *dest_len = (size_t)total;
   return buffer;
+}
+
+// GinzaWarmup.aufのGiNZA Monitorウィンドウから呼ばれる状態取得の入口。
+int psdtoolkit_ginza_monitor_get(int const kind,
+                                 struct psdtoolkit_ginza_monitor_info *const info) {
+  if (!info) {
+    return 1;
+  }
+  ginza_monitor_get(kind, info);
+  return 0;
 }
 
 // AviUtl起動時にGinzaWarmup.aufから呼ばれるウォームアップ処理の入口。

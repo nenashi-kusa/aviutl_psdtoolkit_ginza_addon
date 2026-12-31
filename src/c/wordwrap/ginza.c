@@ -1332,3 +1332,35 @@ void ginza_client_set_last_error(struct ginza_client *ctx, wchar_t const *text) 
   set_last_error(ctx, text);
   mtx_unlock(&ctx->mtx);
 }
+
+// wstrの内容を固定サイズバッファへコピーし、必要に応じて切り詰めて終端処理する。
+static void copy_to_fixed_buffer(wchar_t const *src, wchar_t *dest, size_t cap) {
+  if (!dest || cap == 0) {
+    return;
+  }
+  if (!src) {
+    src = L"";
+  }
+  size_t len = wcslen(src);
+  if (len >= cap) {
+    len = cap - 1;
+  }
+  wmemcpy(dest, src, len);
+  dest[len] = L'\0';
+}
+
+void ginza_client_versions(struct ginza_client *ctx, wchar_t *model, size_t model_cap,
+                           wchar_t *ginza_version, size_t ginza_version_cap,
+                           wchar_t *spacy_version, size_t spacy_version_cap) {
+  if (!ctx) {
+    copy_to_fixed_buffer(L"", model, model_cap);
+    copy_to_fixed_buffer(L"", ginza_version, ginza_version_cap);
+    copy_to_fixed_buffer(L"", spacy_version, spacy_version_cap);
+    return;
+  }
+  mtx_lock(&ctx->mtx);
+  copy_to_fixed_buffer(ctx->active_model.ptr, model, model_cap);
+  copy_to_fixed_buffer(ctx->ginza_version.ptr, ginza_version, ginza_version_cap);
+  copy_to_fixed_buffer(ctx->spacy_version.ptr, spacy_version, spacy_version_cap);
+  mtx_unlock(&ctx->mtx);
+}
